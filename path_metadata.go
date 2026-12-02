@@ -73,7 +73,7 @@ version-agnostic information about a secret.
 		Operations: map[logical.Operation]framework.OperationHandler{
 			logical.UpdateOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataWrite()),
-				Summary: "Write metadata for a secret at the specified location.",
+				Summary:  "Write metadata for a secret at the specified location.",
 				Responses: map[int][]framework.Response{
 					http.StatusNoContent: {{
 						Description: http.StatusText(http.StatusNoContent),
@@ -85,7 +85,7 @@ version-agnostic information about a secret.
 			},
 			logical.CreateOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataWrite()),
-				Summary: "Write metadata for a secret at the specified location.",
+				Summary:  "Write metadata for a secret at the specified location.",
 				Responses: map[int][]framework.Response{
 					http.StatusNoContent: {{
 						Description: http.StatusText(http.StatusNoContent),
@@ -94,7 +94,7 @@ version-agnostic information about a secret.
 			},
 			logical.ReadOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataRead()),
-				Summary: "Read metadata for a secret at the specified location.",
+				Summary:  "Read metadata for a secret at the specified location.",
 				Responses: map[int][]framework.Response{
 					http.StatusOK: {{
 						Description: http.StatusText(http.StatusOK),
@@ -152,7 +152,7 @@ version-agnostic information about a secret.
 			},
 			logical.DeleteOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataDelete()),
-				Summary: "Delete all versions and metadata for a secret at the specified location.",
+				Summary:  "Delete all versions and metadata for a secret at the specified location.",
 				Responses: map[int][]framework.Response{
 					http.StatusNoContent: {{
 						Description: http.StatusText(http.StatusNoContent),
@@ -164,7 +164,7 @@ version-agnostic information about a secret.
 			},
 			logical.ListOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataList()),
-				Summary: "List secret entries at the specified location.",
+				Summary:  "List secret entries at the specified location.",
 				DisplayAttrs: &framework.DisplayAttributes{
 					OperationVerb: "list",
 				},
@@ -183,7 +183,7 @@ version-agnostic information about a secret.
 			},
 			logical.PatchOperation: &framework.PathOperation{
 				Callback: b.upgradeCheck(b.pathMetadataPatch()),
-				Summary: "Patch metadata for a secret at the specified location.",
+				Summary:  "Patch metadata for a secret at the specified location.",
 				Responses: map[int][]framework.Response{
 					http.StatusNoContent: {{
 						Description: http.StatusText(http.StatusNoContent),
@@ -416,6 +416,7 @@ func parseCustomMetadata(raw map[string]interface{}, filterNils bool) (map[strin
 
 func (b *versionedKVBackend) pathMetadataWrite() framework.OperationFunc {
 	return func(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
+
 		key := data.Get("path").(string)
 		if key == "" {
 			return logical.ErrorResponse("missing path"), nil
@@ -425,11 +426,6 @@ func (b *versionedKVBackend) pathMetadataWrite() framework.OperationFunc {
 		casRaw, cOk := data.GetOk("cas_required")
 		deleteVersionAfterRaw, dvaOk := data.GetOk("delete_version_after")
 		customMetadataRaw, cmOk := data.GetOk("custom_metadata")
-
-		// Fast path validation
-		if !mOk && !cOk && !dvaOk && !cmOk {
-			return nil, nil
-		}
 
 		config, err := b.config(ctx, req.Storage)
 		if err != nil {
